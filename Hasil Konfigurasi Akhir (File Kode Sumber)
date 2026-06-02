@@ -1,0 +1,126 @@
+A. Hasil Konfigurasi Akhir (File Kode Sumber)
+
+Berikut adalah seluruh berkas kode sumber final yang telah dikonfigurasi dengan benar dan sukses berjalan di server lokal:
+
+1. Model Produk (app/Models/Produk.php)
+
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Produk extends Model
+{
+    use HasFactory;
+
+    // Menghubungkan model ini secara eksplisit dengan tabel 'tblproduk' di MySQL
+    protected $table = 'tblproduk';
+
+    // Menonaktifkan sistem pencatatan timestamps default Laravel
+    public $timestamps = false;
+}
+
+
+2. Controller (app/Http/Controllers/ListProdukController.php)
+
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use App\Models\Produk;
+
+class ListProdukController extends Controller
+{
+    public function show()
+    {
+        // Mengambil seluruh data produk dari database menggunakan Eloquent ORM
+        $data = Produk::get();
+
+        // Menyiapkan array kosong untuk menampung data
+        $nama = [];
+        $desc = [];
+        $harga = [];
+
+        // Melakukan perulangan untuk memisahkan data ke masing-masing array
+        foreach ($data as $produk) {
+            $nama[] = $produk->nama;
+            $desc[] = $produk->deskripsi;
+            $harga[] = $produk->harga;
+        }
+
+        // Mengirimkan data ke halaman view 'list_produk' menggunakan compact
+        return view('list_produk', compact('nama', 'desc', 'harga'));
+    }
+}
+
+
+3. Rute Web (routes/web.php)
+
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ListProdukController;
+
+Route::get('/', function () {
+    return view('welcome');
+});
+
+// Jalur rute untuk menampilkan daftar produk
+Route::get('/listproduk', [ListProdukController::class, 'show']);
+
+
+4. Tampilan Halaman (resources/views/list_produk.blade.php)
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Produk Toko - Praktikum 8</title>
+    <!-- Framework Tailwind CSS via CDN -->
+    <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+</head>
+<body class="bg-slate-100 font-sans min-h-screen">
+
+    <div class="container mx-auto py-10 px-4 md:px-12">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold text-slate-800 tracking-tight">🛍️ Toko Online Kami</h1>
+            <p class="text-slate-500 mt-2 text-lg">Daftar Produk Unggulan & Harga Terbaru (Koneksi Database & Model)</p>
+            <div class="h-1 w-20 bg-indigo-500 mx-auto mt-4 rounded-full"></div>
+        </div>
+
+        <!-- Tabel Responsif -->
+        <div class="bg-white shadow-xl rounded-2xl overflow-hidden border border-slate-200">
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200">
+                    <thead class="bg-slate-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-4 text-center text-xs font-bold text-slate-500 uppercase tracking-wider w-16">No</th>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Nama Produk</th>
+                            <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-slate-500 uppercase tracking-wider">Deskripsi Produk</th>
+                            <th scope="col" class="px-6 py-4 text-right text-xs font-bold text-slate-500 uppercase tracking-wider w-44">Harga Produk</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-slate-200">
+                        @foreach ($nama as $index => $item)
+                            <tr class="hover:bg-slate-50 transition duration-150">
+                                <td class="px-6 py-4 text-center text-sm font-semibold text-slate-600">{{ $index + 1 }}</td>
+                                <td class="px-6 py-4 font-bold text-indigo-600">{{ $item }}</td>
+                                <td class="px-6 py-4 text-sm text-slate-600">{{ $desc[$index] }}</td>
+                                <td class="px-6 py-4 text-right font-black text-emerald-600">
+                                    Rp {{ number_format($harga[$index], 0, ',', '.') }}
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
